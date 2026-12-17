@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050505"><title>Calculator Pro</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#050505;--panel:#101010;--screen:#080808;--btn:#202020;--txt:#f7f7f7;--eq:#ff7900;--eqs:#bd5700;--shadow:#090909;--special:#292929}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--txt);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:stretch;padding:0}
+.calculator{width:100%;max-width:520px;min-height:100vh;min-height:100dvh;padding:clamp(16px,4vw,25px);padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--panel);display:flex;flex-direction:column;gap:clamp(10px,2vh,18px)}
+.header{display:flex;align-items:center;justify-content:space-between;margin:0;min-height:46px;color:white}
+h1{font-size:clamp(19px,5vw,25px);margin:0;font-weight:700}.subtitle{font-size:12px;color:#aaa;margin-top:2px}
+.tools{display:flex;gap:6px}.tool{height:36px;min-width:42px;padding:0 8px;border:0;border-radius:12px;background:#252525;color:white;font-size:12px;font-family:inherit}
+.screenbox{background:var(--screen);border-radius:22px;padding:clamp(14px,4vw,22px);margin:0;box-shadow:inset 0 2px 10px #0008;min-height:clamp(145px,25vh,220px);flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#expression{min-height:25px;text-align:right;direction:ltr;font-size:clamp(16px,4vw,21px);color:#929292;overflow-wrap:anywhere}
+#display{width:100%;border:0;outline:0;background:transparent;color:#fff;text-align:right;direction:ltr;font:700 clamp(43px,12vw,60px) "Segoe UI",Arial,sans-serif;padding:8px 0;min-height:75px}
+#display.small{font-size:clamp(29px,8vw,40px)}#preview{text-align:right;direction:ltr;min-height:22px;font-size:15px;color:#aaa}
+.modebar{display:flex;gap:9px;margin:0}.modebar button{flex:1;height:clamp(48px,7vh,58px);border:0;border-radius:16px;background:#292929;color:#eee;font-size:clamp(16px,4.5vw,20px);font-weight:600}
+.modebar button.active{background:var(--eq);color:#fff}
+#scientific{display:none;grid-template-columns:repeat(5,1fr);gap:7px;margin:0}#scientific.show{display:grid}
+#buttons{display:grid;direction:ltr;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,13px);margin-top:auto}
+.key{height:clamp(58px,10.2vh,82px);min-height:0;border:0;border-radius:clamp(15px,4vw,22px);background:var(--btn);color:var(--txt);font-size:clamp(23px,6vw,31px);font-weight:500;box-shadow:0 2px 0 var(--shadow);cursor:pointer}
+.key:active{transform:scale(.96);filter:brightness(1.2)}
+.key.special{background:#292929;color:#eee}.key.op{color:var(--eq)}.key.equal{background:var(--eq);color:white;box-shadow:0 3px 0 var(--eqs);font-size:32px}
+#scientific .key{height:clamp(40px,6vh,48px);font-size:14px;border-radius:12px}
+.footer{display:none}
+@media(max-height:680px){.calculator{gap:8px;padding-top:10px;padding-bottom:10px}.screenbox{min-height:110px}.key{height:clamp(48px,8.5vh,62px)}.modebar button{height:43px}}
+
+.store-overlay{display:none;position:fixed;inset:0;z-index:50;background:#000c;padding:12px;align-items:center;justify-content:center}
+.store-overlay.open{display:flex}.store-card{width:100%;max-width:500px;max-height:92dvh;overflow:auto;background:#101010;border:1px solid #5b22a8;border-radius:22px;padding:16px;color:#fff;box-shadow:0 12px 40px #000b}
+.store-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.store-head strong{font-size:25px}.store-head small{display:block;color:#aaa;font-size:12px}.close-store{border:0;border-radius:50%;width:40px;height:40px;background:#292929;color:#fff;font-size:28px}
+.store-list{display:grid;gap:9px}.product{display:flex;align-items:center;gap:10px;padding:11px;background:#1d1d1d;border:1px solid #393044;border-radius:15px;min-height:76px}.swatch,.ad-icon{width:48px;height:48px;flex:0 0 48px;border-radius:13px;border:2px solid #555}.swatch.purple{background:linear-gradient(135deg,#17052f,#a020f0)}.swatch.gold{background:linear-gradient(135deg,#493000,#ffc400)}.swatch.blue{background:linear-gradient(135deg,#061d4a,#168bff)}.swatch.green{background:linear-gradient(135deg,#032c20,#14b88a)}.ad-icon{display:grid;place-items:center;background:#292929;color:#ff5555;font-weight:bold}.product-info{flex:1;min-width:0}.product-info b{display:block;font-size:15px}.product-info small{display:block;color:#aaa;font-size:11px;margin:2px 0}.product-info span{color:var(--eq);font-size:13px;font-weight:bold}.product button,.send-request{border:0;border-radius:11px;background:#8125df;color:white;padding:10px 14px;font:600 14px inherit;white-space:nowrap}.product button.free{background:#146c60}.payment-box{margin-top:14px;padding:13px;border-radius:15px;background:#17101f;border:1px solid #6330a0}.payment-box h3{margin:0 0 7px;font-size:17px}.payment-box p{margin:6px 0;color:#ccc;font-size:12px;line-height:1.6}.wallet-number{padding:10px;background:#080808;border-radius:10px;text-align:center;color:#ffc400;font-weight:bold;margin:9px 0}.payment-box label{display:block;font-size:13px;margin:8px 0 5px}.payment-box input{width:100%;padding:12px;border:1px solid #555;border-radius:10px;background:#080808;color:#fff;font:inherit;direction:ltr;text-align:left}.send-request{width:100%;margin-top:9px}.payment-note{color:#aaa!important;font-size:11px!important}
+
+</style></head><body>
+<main class="calculator">
+<header class="header"><div><h1>Calculator Pro</h1><div class="subtitle">آلة حاسبة احترافية • تطوير محمد علواني</div></div>
+<div class="tools"><button class="tool" id="soundBtn" onclick="toggleSound()">صوت</button><button class="tool" onclick="copyResult()">نسخ</button><button class="tool" onclick="openStore()">المتجر</button></div></header>
+<section class="screenbox"><div id="expression"></div><input id="display" value="0" readonly><div id="preview"></div></section>
+<div class="modebar"><button id="basicMode" class="active" onclick="setMode('basic')">عادي</button><button id="scientificMode" onclick="setMode('scientific')">علمي</button><button id="angleMode" onclick="toggleAngle()">DEG</button></div>
+<div id="scientific">
+<button class="key special" onclick="insert('sin(')">sin</button><button class="key special" onclick="insert('cos(')">cos</button><button class="key special" onclick="insert('tan(')">tan</button><button class="key special" onclick="insert('asin(')">sin⁻¹</button><button class="key special" onclick="insert('acos(')">cos⁻¹</button>
+<button class="key special" onclick="insert('atan(')">tan⁻¹</button><button class="key special" onclick="insert('log(')">log</button><button class="key special" onclick="insert('ln(')">ln</button><button class="key special" onclick="insert('sqrt(')">√</button><button class="key special" onclick="insert('cbrt(')">∛</button>
+<button class="key special" onclick="insert('^2')">x²</button><button class="key special" onclick="insert('^3')">x³</button><button class="key special" onclick="insert('^')">xʸ</button><button class="key special" onclick="insert('pi')">π</button><button class="key special" onclick="insert('e')">e</button>
+</div><div id="buttons"></div>
+<div class="footer">Calculator Pro • Made with ❤️</div></main>
+
+<section id="store" class="store-overlay" aria-hidden="true">
+  <div class="store-card">
+    <div class="store-head"><div><strong>المتجر</strong><small>Calculator Pro • محمد علواني</small></div><button class="close-store" onclick="closeStore()" aria-label="إغلاق">×</button></div>
+    <div class="store-list">
+      <article class="product"><div class="swatch purple"></div><div class="product-info"><b>السمة البنفسجية</b><small>سمة مميزة بتصميم بنفسجي</small><span>15 جنيه</span></div><button onclick="choosePurchase('theme-purple',15,'السمة البنفسجية')">شراء</button></article>
+      <article class="product"><div class="swatch gold"></div><div class="product-info"><b>السمة الذهبية</b><small>مظهر ذهبي أنيق</small><span>15 جنيه</span></div><button onclick="choosePurchase('theme-gold',15,'السمة الذهبية')">شراء</button></article>
+      <article class="product"><div class="swatch blue"></div><div class="product-info"><b>السمة الزرقاء</b><small>سمة مجانية</small><span>مجانية</span></div><button class="free" onclick="useFreeTheme(4)">استخدام</button></article>
+      <article class="product"><div class="swatch green"></div><div class="product-info"><b>السمة الخضراء</b><small>سمة مجانية</small><span>مجانية</span></div><button class="free" onclick="useFreeTheme(5)">استخدام</button></article>
+      <article class="product"><div class="ad-icon">AD</div><div class="product-info"><b>إزالة الإعلانات</b><small>تجربة خالية من الإعلانات</small><span>25 جنيه</span></div><button onclick="choosePurchase('remove-ads',25,'إزالة الإعلانات')">شراء</button></article>
+    </div>
+    <div class="payment-box">
+      <h3>الدفع عبر فودافون كاش</h3>
+      <p>حوّل المبلغ إلى رقم فودافون كاش التالي، ثم أدخل رقم العملية بالأسفل.</p>
+      <div class="wallet-number" id="walletNumber">01114928454</div>
+      <label for="transactionId">رقم عملية التحويل</label>
+      <input id="transactionId" inputmode="numeric" placeholder="أدخل رقم العملية">
+      <button class="send-request" onclick="submitPaymentRequest()">إرسال طلب المراجعة</button>
+      <p class="payment-note" id="paymentNote">بعد مراجعة التحويل، سيرسل لك المطوّر رمز تفعيل. لا تُدخل بيانات بطاقتك أو الرقم السري للمحفظة.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),display=$('display'),expression=$('expression'),preview=$('preview');
+let current='',lastExpression='',justCalculated=false,soundEnabled=localStorage.getItem('cp_sound')!=='off',angleMode=localStorage.getItem('cp_angle')||'DEG',currentTheme=+(localStorage.getItem('cp_theme')||0);if(currentTheme>6||currentTheme<0)currentTheme=0;
+const themes=[
+{bg:'#080a10',panel:'#111520',screen:'#090d16',btn:'#202838',txt:'#f4f6fb',eq:'#8b5cf6',eqs:'#6841c2',shadow:'#111827',special:'#30394a'},
+{bg:'#080f12',panel:'#101d20',screen:'#071316',btn:'#1b3033',txt:'#effcf9',eq:'#14b8a6',eqs:'#0f766e',shadow:'#071316',special:'#294448'},
+{bg:'#050505',panel:'#171717',screen:'#0b0b0b',btn:'#292929',txt:'#ffffff',eq:'#f59e0b',eqs:'#b45309',shadow:'#080808',special:'#383838'},
+{bg:'#10091c',panel:'#1b1030',screen:'#10091c',btn:'#302044',txt:'#faf5ff',eq:'#c084fc',eqs:'#9333ea',shadow:'#10091c',special:'#422b59'},
+{bg:'#071426',panel:'#0c1d35',screen:'#06101f',btn:'#102c50',txt:'#f2f8ff',eq:'#168bff',eqs:'#0756a8',shadow:'#030b16',special:'#183b63'},
+{bg:'#061711',panel:'#0c2119',screen:'#04120d',btn:'#123528',txt:'#effff5',eq:'#14b88a',eqs:'#087653',shadow:'#020b07',special:'#1d4937'},
+{bg:'#211700',panel:'#302300',screen:'#120d00',btn:'#493500',txt:'#fff8df',eq:'#ffc400',eqs:'#a87900',shadow:'#120d00',special:'#5a430b'}];
+function applyTheme(){let t=themes[currentTheme],r=document.documentElement.style;for(let [k,v] of Object.entries({bg:'--bg',panel:'--panel',screen:'--screen',btn:'--btn',txt:'--txt',eq:'--eq',eqs:'--eqs',shadow:'--shadow',special:'--special'}))r.setProperty(v,t[k]);localStorage.setItem('cp_theme',currentTheme)}
+function changeTheme(){currentTheme=(currentTheme+1)%4;applyTheme();beep(700)}
+function openStore(){ $('store').classList.add('open'); $('store').setAttribute('aria-hidden','false'); }
+function closeStore(){ $('store').classList.remove('open'); $('store').setAttribute('aria-hidden','true'); }
+let selectedProduct=null;
+function choosePurchase(id,price,name){selectedProduct={id,price,name};$('paymentNote').textContent='حوّل '+price+' جنيه لرقم المحفظة الموضّح، ثم أدخل رقم العملية. بعد التحقق اليدوي سيرسل المطوّر رمز التفعيل.';$('transactionId').focus();}
+function submitPaymentRequest(){let tx=$('transactionId').value.trim();if(!selectedProduct){$('paymentNote').textContent='اختر المنتج الذي تريد شراءه أولاً.';return;}if(tx.length<6){$('paymentNote').textContent='أدخل رقم عملية التحويل بشكل صحيح.';return;}let req={product:selectedProduct,transaction:tx,date:new Date().toISOString()};localStorage.setItem('cp_payment_request',JSON.stringify(req));let msg='طلب شراء Calculator Pro%0Aالمنتج: '+encodeURIComponent(selectedProduct.name)+'%0Aالمبلغ: '+selectedProduct.price+' جنيه%0Aرقم العملية: '+encodeURIComponent(tx);$('paymentNote').textContent='تم حفظ طلب المراجعة على هذا الجهاز. أرسل تفاصيل الطلب للمطوّر وانتظر التحقق؛ لم يتم فتح الميزة بعد.';try{navigator.clipboard.writeText(decodeURIComponent(msg.replace(/%0A/g,'\n')))}catch(e){} }
+function useFreeTheme(index){currentTheme=index;applyTheme();closeStore();} 
+function beep(f=620){if(!soundEnabled)return;try{let a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=f;g.gain.value=.025;o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.07);o.stop(a.currentTime+.07);o.onended=()=>a.close()}catch(e){}}
+function toggleSound(){soundEnabled=!soundEnabled;localStorage.setItem('cp_sound',soundEnabled?'on':'off');$('soundBtn').textContent=soundEnabled?'صوت':'صامت';beep()}
+function setMode(m){$('scientific').classList.toggle('show',m==='scientific');$('basicMode').classList.toggle('active',m==='basic');$('scientificMode').classList.toggle('active',m==='scientific')}
+function toggleAngle(){angleMode=angleMode==='DEG'?'RAD':'DEG';$('angleMode').textContent=angleMode;localStorage.setItem('cp_angle',angleMode);updatePreview()}
+$('angleMode').textContent=angleMode;
+const keys=['C','⌫','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','±','0','.','='];
+keys.forEach(k=>{let b=document.createElement('button');b.className='key';b.textContent=k;if(['C','⌫','%','±','(',')'].includes(k))b.classList.add('special');if(['÷','×','-','+'].includes(k))b.classList.add('op');if(k==='=')b.classList.add('equal');b.onclick=()=>press(k);$('buttons').appendChild(b)});
+function render(){display.value=current||'0';display.classList.toggle('small',display.value.length>13);expression.textContent='';updatePreview()}
+function insert(s){if(justCalculated&&!/[+\-×÷^]/.test(s))current='';lastExpression='';justCalculated=false;if(current==='0'&&/^[0-9.]$/.test(s))current=s;else current+=s;render();beep()}
+function press(k){beep();if(k==='C'){current='';lastExpression='';justCalculated=false;render();return}if(k==='⌫'){current=current.slice(0,-1);lastExpression='';justCalculated=false;render();return}if(k==='='){calculate();return}if(k==='±'){if(current)current=current.startsWith('-')?current.slice(1):'-('+current+')';render();return}
+if(justCalculated&&/^[0-9.]$/.test(k))current='';lastExpression='';justCalculated=false;
+if(k==='00')current+='00';else if(k==='.') {let part=current.split(/[+\-×÷^()]/).pop();if(part.includes('.'))return;current+=current===''?'0.':'.'}else current+=k;render()}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('عامل غير صالح');let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function tokenize(s){let out=[],i=0;while(i<s.length){let c=s[i];if(/\s/.test(c)){i++;continue}if(/[0-9.]/.test(c)){let j=i+1;while(j<s.length&&/[0-9.]/.test(s[j]))j++;out.push({t:'n',v:Number(s.slice(i,j))});i=j;continue}if(/[a-z]/i.test(c)){let j=i+1;while(j<s.length&&/[a-z]/i.test(s[j]))j++;out.push({t:'id',v:s.slice(i,j).toLowerCase()});i=j;continue}if('+-*/^()%!'.includes(c)){out.push({t:c,v:c});i++;continue}throw Error('رمز غير مدعوم')}return out}
+function evaluate(src){let s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi'),t=tokenize(s),p=0,peek=()=>t[p],take=()=>t[p++];
+function primary(){let x=take();if(!x)throw Error('أكمل العملية');if(x.t==='n')return x.v;if(x.t==='+'||x.t==='-'){let v=primary();return x.t==='-'?-v:v}if(x.t==='('){let v=add();if(!peek()||take().t!==')')throw Error('قوس غير مغلق');return v}
+if(x.t==='id'){let n=x.v;if(n==='pi')return Math.PI;if(n==='e')return Math.E;if(n==='ans')return Number(localStorage.getItem('cp_ans')||0);if(!peek()||peek().t!=='(')throw Error('الدالة تحتاج أقواس');take();let v=add();if(!peek()||take().t!==')')throw Error('قوس غير مغلق');let d=angleMode==='DEG'?Math.PI/180:1,f={sin:x=>Math.sin(x*d),cos:x=>Math.cos(x*d),tan:x=>Math.tan(x*d),asin:x=>Math.asin(x)/d,acos:x=>Math.acos(x)/d,atan:x=>Math.atan(x)/d,log:x=>Math.log10(x),ln:x=>Math.log(x),sqrt:x=>Math.sqrt(x),cbrt:x=>Math.cbrt(x),abs:Math.abs,floor:Math.floor,ceil:Math.ceil,round:Math.round,fact:factorial}[n];if(!f)throw Error('دالة غير معروفة');return f(v)}throw Error('تعبير غير مكتمل')}
+function power(){let v=primary();while(peek()&&peek().t==='!'){take();v=factorial(v)}if(peek()&&peek().t==='^'){take();v=Math.pow(v,unary())}return v}
+function unary(){if(peek()&&(peek().t==='+'||peek().t==='-'))return primary();return power()}
+function mul(){let v=unary();while(peek()&&['*','/','%'].includes(peek().t)){let op=take().t,b=unary();v=op==='*'?v*b:op==='/'?v/b:v%b}return v}
+function add(){let v=mul();while(peek()&&['+','-'].includes(peek().t)){let op=take().t,b=mul();v=op==='+'?v+b:v-b}return v}
+let result=add();if(p<t.length)throw Error('تحقق من المعادلة');if(!Number.isFinite(result))throw Error('النتيجة غير معرفة');return result}
+function format(n){return String(Number(n.toPrecision(12)))}
+function updatePreview(){if(!current){preview.textContent='';return}try{preview.textContent='= '+format(evaluate(current))}catch(e){preview.textContent=''}}
+function calculate(){if(!current)return;try{let val=format(evaluate(current));localStorage.setItem('cp_ans',val);lastExpression='';current=val;justCalculated=true;expression.textContent='';render();preview.textContent='';beep(880)}catch(e){expression.textContent='';preview.textContent=e.message||'تعذر الحساب';beep(220)}}
+async function copyResult(){let val=display.value;if(!val||val==='0')return;try{await navigator.clipboard.writeText(val)}catch(e){let t=document.createElement('textarea');t.value=val;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}preview.textContent='تم نسخ النتيجة ✓';beep(750)}
+document.addEventListener('keydown',e=>{if(/^[0-9.]$/.test(e.key))press(e.key);else if(['+','-'].includes(e.key))press(e.key);else if(e.key==='*')press('×');else if(e.key==='/'){e.preventDefault();press('÷')}else if(e.key==='Enter'||e.key==='='){e.preventDefault();press('=')}else if(e.key==='Backspace')press('⌫');else if(e.key==='Escape')press('C');else if(e.key==='('||e.key===')')insert(e.key)});
+applyTheme();$('soundBtn').textContent=soundEnabled?'صوت':'صامت';localStorage.removeItem('cp_history');render();
+</script></body></html>
