@@ -1,0 +1,16 @@
+{
+  "name": "calculator-pro-activation",
+  "version": "1.0.0",
+  "description": "Calculator Pro Activation Server",
+  "main": "activation.js",
+  "scripts": {
+    "start": "node activation.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "better-sqlite3": "^11.7.0"
+  },
+  "engines": {
+    "node": "20.x"
+  }
+}
